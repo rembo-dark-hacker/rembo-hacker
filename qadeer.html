@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REMBO THE DARK HACKER - Global Command, AI & Kali Lab</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #000;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Cmatrix Canvas */
+        #cmatrix-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 18px 14px 50px;
+        }
+
+        /* Top Automated Typewriter Line */
+        .writer-bar {
+            background: rgba(0, 14, 0, 0.95);
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 14px rgba(0, 255, 0, 0.4);
+            padding: 11px 15px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .writer-text {
+            font-size: 13.5px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00ff00;
+        }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: #00ff00;
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blink 0.75s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .skip-btn {
+            background: transparent;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .skip-btn:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        /* Hollywood Telemetry Bar */
+        .hollywood-feed {
+            background: rgba(2, 9, 2, 0.92);
+            border: 1px dashed #008800;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #9eff9e;
+        }
+
+        .stage-hidden {
+            display: none;
+        }
+        .stage-visible {
+            display: block;
+        }
+
+        /* Top Grid: Spinning Global Map + REMBO Profile */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+            align-items: stretch;
+        }
+        @media (max-width: 820px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .globe-card, .profile-card, .section-card {
+            background: rgba(3, 11, 3, 0.95);
+            border: 1px solid #00ff00;
+            padding: 16px;
+            box-shadow: 0 0 14px rgba(0, 255, 0, 0.25);
+        }
+        .globe-card {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #globe-canvas {
+            width: 250px;
+            height: 250px;
+            max-width: 100%;
+            margin: 0 auto;
+            display: block;
+        }
+        .profile-card {
+            border-width: 2px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .avatar {
+            width: 124px;
+            height: 124px;
+            border-radius: 50%;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 15px #00ff00;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 12px;
+            background: #041504;
+        }
+        .profile-card h1 {
+            font-size: 26px;
+            letter-spacing: 2.5px;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 6px;
+        }
+        .profile-sub {
+            font-size: 13px;
+            color: #a8ffa8;
+        }
+
+        /* Tools Search & Complete Process Deck */
+        .section-card {
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .search-input {
+            flex: 1 1 260px;
+            background: #000;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .tag-btn {
+            background: #061206;
+            color: #00ff00;
+            border: 1px solid #008800;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 11.5px;
+            cursor: pointer;
+        }
+        .tag-btn:hover {
+            background: #00ff00;
+            color: #000;
+            font-weight: bold;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px;
+        }
+        .tool-card {
+            background: #000;
+            border: 1px solid #007700;
+            padding: 13px;
+        }
+        .tool-name {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .tool-purpose {
+            font-size: 12px;
+            color: #b7ffb7;
+            margin-bottom: 8px;
+        }
+        pre {
+            background: #040904;
+            border: 1px dashed #005500;
+            padding: 10px;
+            font-size: 11.5px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            margin-bottom: 9px;
+        }
+        .copy-btn {
+            background: transparent;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 5px 11px;
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        /* Dual Lab Grid: REMBO AI + Kali Practice Terminal */
+        .lab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 860px) {
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .console-box {
+            background: #000;
+            border: 1px dashed #007700;
+            padding: 12px;
+            height: 250px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.55;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+        }
+        .input-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #000;
+            border: 1px solid #00ff00;
+            padding: 8px 10px;
+        }
+        .prompt-label {
+            font-weight: bold;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .console-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: inherit;
+            font-size: 12.5px;
+            outline: none;
+        }
+        .send-btn {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: rgba(18, 4, 4, 0.95);
+            border: 1px solid #ff5555;
+            color: #ffb3b3;
+            padding: 14px;
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+        .disclaimer strong {
+            display: block;
+            color: #ff6666;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="cmatrix-bg"></canvas>
+
+    <div class="container">
+        <!-- Automated Typewriter Line -->
+        <div class="writer-bar">
+            <div>
+                <span class="writer-text" id="writer-line"></span><span class="cursor"></span>
+            </div>
+            <button class="skip-btn" id="skip-btn" type="button">Instant Boot &gt;&gt;</button>
+        </div>
+
+        <!-- Hollywood Telemetry Stream -->
+        <div class="hollywood-feed" id="hollywood-feed"></div>
+
+        <!-- Stage 1: Spinning Global Map + REMBO Profile -->
+        <section class="hero-grid stage-hidden" id="hero-section">
+            <div class="globe-card">
+                <canvas id="globe-canvas" width="250" height="250"></canvas>
+                <div style="font-size:11.5px; margin-top:8px;">GLOBAL TELEMETRY ORBIT [SIMULATED]</div>
+            </div>
+
+            <div class="profile-card">
+                <img
+                    src="./rembo.jpg"
+                    alt="REMBO THEDARK HACKER"
+                    class="avatar"
+                    onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22124%22 height=%22124%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23041404%22/><text x=%2250%25%22 y=%2255%25%22 fill=%22%2300ff00%22 font-family=%22monospace%22 font-size=%2216%22 text-anchor=%22middle%22>REMBO</text></svg>'"
+                >
+                <h1>REMBO THEDARK HACKER</h1>
+                <p class="profile-sub">
+                    Kali Linux Complete Step-by-Step Workflows, REMBO AI Assistant &amp; Practice Shell
+                </p>
+            </div>
+        </section>
+
+        <!-- Stage 2: Searchable Tools & Complete Step-by-Step Processes -->
+        <main class="stage-hidden" id="main-workspace">
+            <section class="section-card">
+                <div class="section-title">[1] KALI LINUX TOOLS — COMPLETE STEP-BY-STEP COMMANDS</div>
+                <div class="search-row">
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="search-input"
+                        placeholder="Search karein: wifi, aircrack, sql, website, nmap, packet, phishing, android, malware, ip..."
+                    >
+                </div>
+                <div class="quick-tags">
+                    <button class="tag-btn" data-q="" type="button">All Tools</button>
+                    <button class="tag-btn" data-q="wifi" type="button">Wi-Fi Security (Aircrack)</button>
+                    <button class="tag-btn" data-q="sql" type="button">Web &amp; SQL Audit</button>
+                    <button class="tag-btn" data-q="nmap" type="button">Network &amp; Ports</button>
+                    <button class="tag-btn" data-q="packet" type="button">Packet Capture</button>
+                    <button class="tag-btn" data-q="phishing" type="button">Phishing Defense</button>
+                    <button class="tag-btn" data-q="android" type="button">Android ADB</button>
+                    <button class="tag-btn" data-q="malware" type="button">Malware Analysis</button>
+                    <button class="tag-btn" data-q="ip" type="button">IP &amp; Route Lookup</button>
+                </div>
+                <div class="cards-grid" id="cards-container"></div>
+            </section>
+
+            <!-- Stage 3: REMBO AI + Interactive Kali Practice Terminal -->
+            <section class="lab-grid">
+                <!-- REMBO AI Assistant -->
+                <div class="section-card" style="margin-bottom:0;">
+                    <div class="section-title">[2] REMBO AI — CYBERSECURITY &amp; TOOL GUIDE</div>
+                    <div class="console-box" id="ai-output">[REMBO AI]: Salam! Mujh se kisi bhi Kali tool (nmap, aircrack-ng, sqlmap, wireshark, tcpdump, gobuster, nikto, john, hashcat, adb, lynis) ya cybersecurity concept ke baare mein poochein.
+</div>
+                    <form class="input-bar" id="ai-form">
+                        <span class="prompt-label">Ask AI&gt;</span>
+                        <input type="text" id="ai-input" class="console-input" placeholder="e.g. aircrack-ng kaise kaam karta hai? ya nmap steps..." autocomplete="off">
+                        <button class="send-btn" type="submit">Ask</button>
+                    </form>
+                </div>
+
+                <!-- Interactive Kali Linux Practice Terminal -->
+                <div class="section-card" style="margin-bottom:0;">
+                    <div class="section-title">[3] KALI LINUX PRACTICE TERMINAL (SANDBOX)</div>
+                    <div class="console-box" id="term-output">Kali GNU/Linux Rolling [REMBO Practice Lab]
+Type "help" to list available practice commands.
+</div>
+                    <form class="input-bar" id="term-form">
+                        <span class="prompt-label">rembo@kali:~$</span>
+                        <input type="text" id="term-input" class="console-input" placeholder="e.g. help, ip a, iw dev, nmap -sV 192.168.1.10, airmon-ng, clear" autocomplete="off">
+                        <button class="send-btn" type="submit">Run</button>
+                    </form>
+                </div>
+            </section>
+
+            <footer class="disclaimer">
+                <strong>DISCLAIMER — AUTHORIZED &amp; EDUCATIONAL USE ONLY</strong>
+                Yeh platform, is ke commands, REMBO AI guide, aur practice terminal sirf educational learning, isolated lab practice, defensive analysis, aur authorized security assessment ke liye hain. Bina clear written permission ke kisi Wi-Fi network, website, server, ya device par scanning, packet capture, ya testing qanooni aur akhlaqi taur par ghalat hai.
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        /* --- 1. CMATRIX BACKGROUND --- */
+        const mCanvas = document.getElementById('cmatrix-bg');
+        const mCtx = mCanvas.getContext('2d');
+        const mChars = '01REMBO_THEDARK_HACKER_KALI';
+        const mSize = 14;
+        let mDrops = [];
+
+        function initMatrix() {
+            mCanvas.width = window.innerWidth;
+            mCanvas.height = window.innerHeight;
+            mDrops = Array.from({ length: Math.floor(mCanvas.width / mSize) }, () => 1);
+        }
+        function drawMatrix() {
+            mCtx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+            mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+            mCtx.fillStyle = '#00ff00';
+            mCtx.font = mSize + 'px monospace';
+            for (let i = 0; i < mDrops.length; i++) {
+                const ch = mChars.charAt(Math.floor(Math.random() * mChars.length));
+                mCtx.fillText(ch, i * mSize, mDrops[i] * mSize);
+                if (mDrops[i] * mSize > mCanvas.height && Math.random() > 0.975) mDrops[i] = 0;
+                mDrops[i]++;
+            }
+        }
+        initMatrix();
+        setInterval(drawMatrix, 35);
+        window.addEventListener('resize', initMatrix);
+
+        /* --- 2. SPINNING GLOBAL WIREFRAME MAP + SIGNAL RAYS --- */
+        const gCanvas = document.getElementById('globe-canvas');
+        const gCtx = gCanvas.getContext('2d');
+        let globeAngle = 0;
+
+        function drawGlobe() {
+            const w = gCanvas.width;
+            const h = gCanvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = 96;
+
+            gCtx.clearRect(0, 0, w, h);
+
+            // Outer Globe Circle
+            gCtx.strokeStyle = '#00ff00';
+            gCtx.lineWidth = 1.4;
+            gCtx.beginPath();
+            gCtx.arc(cx, cy, r, 0, Math.PI * 2);
+            gCtx.stroke();
+
+            // Latitude Rings
+            for (let lat = -60; lat <= 60; lat += 30) {
+                const y = cy + (lat / 90) * r;
+                const radX = Math.cos((lat * Math.PI) / 180) * r;
+                gCtx.beginPath();
+                gCtx.ellipse(cx, y, radX, radX * 0.22, 0, 0, Math.PI * 2);
+                gCtx.strokeStyle = 'rgba(0, 255, 0, 0.42)';
+                gCtx.stroke();
+            }
+
+            // Spinning Longitude Meridians
+            for (let lon = 0; lon < 6; lon++) {
+                const rot = globeAngle + (lon * Math.PI) / 3;
+                const rx = Math.abs(Math.cos(rot)) * r;
+                gCtx.beginPath();
+                gCtx.ellipse(cx, cy, Math.max(2, rx), r, 0, 0, Math.PI * 2);
+                gCtx.strokeStyle = 'rgba(0, 255, 0, 0.55)';
+                gCtx.stroke();
+            }
+
+            // Signal Rays ("Shoowa" Arcs)
+            for (let ray = 0; ray < 4; ray++) {
+                const a1 = globeAngle * 1.4 + ray * 1.55;
+                const a2 = globeAngle * 1.4 + ray * 1.55 + 1.05;
+                const x1 = cx + Math.cos(a1) * r;
+                const y1 = cy + Math.sin(a1) * r * 0.7;
+                const x2 = cx + Math.cos(a2) * r;
+                const y2 = cy + Math.sin(a2) * r * 0.7;
+
+                gCtx.beginPath();
+                gCtx.moveTo(x1, y1);
+                gCtx.quadraticCurveTo(cx, cy - 42, x2, y2);
+                gCtx.strokeStyle = '#9eff9e';
+                gCtx.lineWidth = 1.5;
+                gCtx.stroke();
+
+                gCtx.fillStyle = '#00ff00';
+                gCtx.beginPath();
+                gCtx.arc(x1, y1, 2.5, 0, Math.PI * 2);
+                gCtx.fill();
+            }
+
+            globeAngle += 0.018;
+            requestAnimationFrame(drawGlobe);
+        }
+        drawGlobe();
+
+        /* --- 3. BOOT SEQUENCE WITH TYPEWRITER LINE --- */
+        const writerLine = document.getElementById('writer-line');
+        const hollywoodFeed = document.getElementById('hollywood-feed');
+        const heroSection = document.getElementById('hero-section');
+        const mainWorkspace = document.getElementById('main-workspace');
+        const skipBtn = document.getElementById('skip-btn');
+        let skipBoot = false;
+
+        function writeLine(text, speed = 32) {
+            return new Promise(resolve => {
+                if (skipBoot) {
+                    writerLine.textContent = text;
+                    return resolve();
+                }
+                writerLine.textContent = '';
+                let i = 0;
+                const timer = setInterval(() => {
+                    if (skipBoot) {
+                        clearInterval(timer);
+                        writerLine.textContent = text;
+                        return resolve();
+                    }
+                    writerLine.textContent += text.charAt(i);
+                    i++;
+                    if (i >= text.length) {
+                        clearInterval(timer);
+                        setTimeout(resolve, 260);
+                    }
+                }, speed);
+            });
+        }
+
+        function addFeed(msg) {
+            const d = document.createElement('div');
+            d.textContent = msg;
+            hollywoodFeed.appendChild(d);
+        }
+
+        async function startSystem() {
+            await writeLine("[BOOT 1/4] Initializing CMATRIX visual stream & HOLLYWOOD telemetry...");
+            addFeed("[CMATRIX] Digital rain active | [HOLLYWOOD] Telemetry bus online.");
+
+            await writeLine("[BOOT 2/4] Launching Global Orbit & REMBO THEDARK HACKER (rembo.jpg)...");
+            heroSection.classList.add('stage-visible');
+            addFeed("[GLOBAL] Wireframe orbit & signal arcs synchronized.");
+
+            await writeLine("[BOOT 3/4] Loading complete Kali step-by-step tool workflows...");
+            addFeed("[TOOLS] Wireless, Web/SQL, Network, Packet, Phishing Defense, Android ADB & Forensics indexed.");
+
+            await writeLine("[BOOT 4/4] Starting REMBO AI & Kali Practice Terminal — SYSTEM ONLINE.");
+            mainWorkspace.classList.add('stage-visible');
+            skipBtn.style.display = 'none';
+        }
+
+        skipBtn.addEventListener('click', () => {
+            skipBoot = true;
+            writerLine.textContent = "REMBO THEDARK HACKER — GLOBAL ORBIT, TOOLS, REMBO AI & KALI SHELL ONLINE.";
+            hollywoodFeed.innerHTML =
+                "<div>[CMATRIX] Active | [HOLLYWOOD] Telemetry online.</div>" +
+                "<div>[GLOBAL] Orbit & signal rays active | [LAB] REMBO AI & Kali Terminal ready.</div>";
+            heroSection.classList.add('stage-visible');
+            mainWorkspace.classList.add('stage-visible');
+            skipBtn.style.display = 'none';
+        });
+
+        startSystem();
+
+        /* --- 4. COMPLETE STEP-BY-STEP KALI TOOLS DATABASE --- */
+        const kaliTools = [
+            {
+                name: "Aircrack-ng Suite (Wi-Fi Security & Handshake Audit)",
+                keywords: "wifi wifi hack wireless aircrack airmon airodump wlan0",
+                purpose: "Kaam: Wireless adapter ko monitor mode mein laane, nearby APs/channels scan karne, aur authorized Wi-Fi handshake/encryption strength audit karne ka complete process.",
+                steps: `Step 1 (Check Wireless Interface):
+iw dev
+
+Step 2 (Check Interfering Processes):
+sudo airmon-ng check
+
+Step 3 (Enable Monitor Mode):
+sudo airmon-ng start wlan0
+
+Step 4 (Scan Wi-Fi Channels & BSSIDs):
+sudo airodump-ng wlan0mon
+
+Step 5 (Capture Specific Channel Traffic):
+sudo airodump-ng -c 6 --bssid AA:BB:CC:DD:EE:FF -w lab_wifi wlan0mon
+
+Step 6 (Offline Wordlist Audit on Captured File):
+sudo aircrack-ng -w /usr/share/wordlists/rockyou.txt lab_wifi-01.cap
+
+Step 7 (Restore Managed Mode):
+sudo airmon-ng stop wlan0mon`
+            },
+            {
+                name: "Nmap (Complete Network & Port Enumeration)",
+                keywords: "network port scan nmap host service os discovery",
+                purpose: "Kaam: Authorized network mein live hosts dhoondhne, open ports scan karne, service versions aur OS detect karne ka complete process.",
+                steps: `Step 1 (Check Local Subnet):
+ip -br a
+
+Step 2 (Host Discovery / Ping Sweep):
+nmap -sn 192.168.1.0/24
+
+Step 3 (Fast Top Ports & Service Version Scan):
+nmap -sV -T4 192.168.1.10
+
+Step 4 (Full Port Scan + Default Safe Scripts):
+nmap -sC -sV -p- 192.168.1.10
+
+Step 5 (Save Report in All Formats):
+nmap -sV -oA network_audit 192.168.1.10`
+            },
+            {
+                name: "Sqlmap (Authorized Website & SQL Database Audit)",
+                keywords: "website website hack sql sqlmap database injection web",
+                purpose: "Kaam: Authorized test web applications ke URL parameters par SQL injection vulnerabilities aur database structure audit karne ka complete process.",
+                steps: `Step 1 (Test Target URL Parameter):
+sqlmap -u "http://testphp.vulnweb.com/artists.php?artist=1" --batch
+
+Step 2 (Enumerate Available Databases):
+sqlmap -u "http://testphp.vulnweb.com/artists.php?artist=1" --dbs --batch
+
+Step 3 (List Tables Inside a Database):
+sqlmap -u "http://testphp.vulnweb.com/artists.php?artist=1" -D acuart --tables --batch
+
+Step 4 (Inspect Columns of a Table):
+sqlmap -u "http://testphp.vulnweb.com/artists.php?artist=1" -D acuart -T users --columns --batch`
+            },
+            {
+                name: "Gobuster & Nikto (Website Directory & Server Audit)",
+                keywords: "website web gobuster nikto directory server scan",
+                purpose: "Kaam: Authorized web servers par hidden directories/files discover karne aur server misconfigurations check karne ka process.",
+                steps: `Step 1 (Directory Enumeration):
+gobuster dir -u http://192.168.1.10 -w /usr/share/wordlists/dirb/common.txt
+
+Step 2 (Scan Specific File Extensions):
+gobuster dir -u http://192.168.1.10 -w /usr/share/wordlists/dirb/common.txt -x php,html,txt
+
+Step 3 (Web Server Header & Misconfiguration Scan):
+nikto -h http://192.168.1.10 -o nikto_report.html -Format htm`
+            },
+            {
+                name: "Wireshark & Tcpdump (Packet Capture & Traffic Forensics)",
+                keywords: "packet capture wireshark tcpdump tshark traffic pcap",
+                purpose: "Kaam: Network packets ko capture, filter, aur protocol level par inspect karne ka complete process.",
+                steps: `Step 1 (List Network Interfaces):
+sudo tcpdump -D
+
+Step 2 (Capture 100 Packets to PCAP File):
+sudo tcpdump -i eth0 -c 100 -w capture.pcap
+
+Step 3 (Read PCAP Without DNS Resolution):
+sudo tcpdump -r capture.pcap -nn
+
+Step 4 (Filter HTTP Requests with Tshark):
+tshark -r capture.pcap -Y "http.request" -T fields -e ip.src -e http.host -e http.request.uri`
+            },
+            {
+                name: "Phishing attack",
+                keywords: "phishing zphisher email spoofing domain spf dmarc defense",
+                purpose: "step:open browser search github zphisher copy the github link and use git clone age us lonk ko past krdo zphsher apke terminel me install hojayga  , ls type kr ephir ap cd zphisher phier bash zphisher phir select account and perform phishing attack on rembo terminal , DNS, aur redirect chains check karke phishing defense karne ka process.",
+                steps: `Step 1 (Check Domain Registration & Age):
+whois example.com
+
+Step 2 (Verify SPF Record):
+dig TXT example.com +short
+
+Step 3 (Verify DMARC Policy):
+dig TXT _dmarc.example.com +short
+
+Step 4 (Inspect HTTP Redirects Safely Without Rendering):
+curl -ILs https://example.com | grep -iE "HTTP/|Location:"`
+            },
+            {
+                name: "Android ADB (Mobile Device Diagnostics & APK Audit)",
+                keywords: "android androrat mobile adb apk logcat forensics",
+                purpose: "Kaam: Authorized Android device/emulator ke installed packages, permissions, aur system logs inspect karne ka complete process.",
+                steps: `Step 1 (Check Connected Android Devices):
+adb devices
+
+Step 2 (List Third-Party Installed Apps):
+adb shell pm list packages -3
+
+Step 3 (Inspect App Permissions & Info):
+adb shell dumpsys package com.example.app | head -n 40
+
+Step 4 (Capture Live System Logs):
+adb logcat -d | tail -n 50`
+            },
+            {
+                name: "Malware Static Analysis & Hash Forensics",
+                keywords: "malware forensics strings sha256 file reverse",
+                purpose: "Kaam: Isolated lab mein kisi suspicious binary/file ko run kiye baghair uski file type, SHA-256 hash, aur embedded strings check karne ka process.",
+                steps: `Step 1 (Identify File Type & Architecture):
+file suspicious_sample.bin
+
+Step 2 (Generate SHA-256 Hash for Threat Intel Lookup):
+sha256sum suspicious_sample.bin
+
+Step 3 (Extract Readable Strings & URLs/Paths):
+strings -n 8 suspicious_sample.bin | head -n 40
+
+Step 4 (Check ELF Headers / Shared Libraries):
+ldd suspicious_sample.bin`
+            },
+            {
+                name: "IP Geolocation & Network Route Diagnostics",
+                keywords: "location seeker ip lookup traceroute whois geo",
+                purpose: "Kaam: Public IP address ki approximate ISP/region details aur network routing hops check karne ka process.",
+                steps: `Step 1 (Query Public IP Network Info):
+curl -s https://ipinfo.io/8.8.8.8
+
+Step 2 (Check ASN & Organization Ownership):
+whois 8.8.8.8 | grep -iE "OrgName|NetRange|Country"
+
+Step 3 (Trace Network Path Hops):
+traceroute 8.8.8.8`
+            },
+            {
+                name: "John the Ripper & Hashcat (Offline Password Policy Audit)",
+                keywords: "password hash john hashcat crack audit",
+                purpose: "Kaam: Authorized password hashes aur protected archives ki password strength offline audit karne ka complete process.",
+                steps: `Step 1 (Identify Hash Format):
+hashid -m '5d41402abc4b2a76b9719d911017c592'
+
+Step 2 (Audit Hash with John the Ripper):
+john --wordlist=/usr/share/wordlists/rockyou.txt hashes.txt
+
+Step 3 (View Recovered Passwords):
+john --show hashes.txt
+
+Step 4 (Audit with Hashcat MD5 Mode):
+hashcat -m 0 hashes.txt /usr/share/wordlists/rockyou.txt`
+            }
+        ];
+
+        const cardsContainer = document.getElementById('cards-container');
+        const searchInput = document.getElementById('search-input');
+
+        function renderTools() {
+            const q = searchInput.value.trim().toLowerCase();
+            const filtered = kaliTools.filter(t =>
+                !q ||
+                t.name.toLowerCase().includes(q) ||
+                t.keywords.toLowerCase().includes(q) ||
+                t.purpose.toLowerCase().includes(q) ||
+                t.steps.toLowerCase().includes(q)
+            );
+
+            cardsContainer.innerHTML = '';
+            if (!filtered.length) {
+                cardsContainer.innerHTML = '<div class="tool-card">Koi matching tool nahi mila. "wifi", "sql", "nmap", "android", ya "malware" try karein.</div>';
+                return;
+            }
+
+            filtered.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'tool-card';
+                card.innerHTML = `
+                    <div class="tool-name">${t.name}</div>
+                    <div class="tool-purpose">${t.purpose}</div>
+                    <pre>${t.steps}</pre>
+                    <button class="copy-btn" type="button">Copy Full Process</button>
+                `;
+                const btn = card.querySelector('.copy-btn');
+                btn.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(t.steps);
+                        btn.textContent = 'Copied!';
+                        setTimeout(() => { btn.textContent = 'Copy Full Process'; }, 1200);
+                    } catch {
+                        btn.textContent = 'Select & Copy';
+                        setTimeout(() => { btn.textContent = 'Copy Full Process'; }, 1200);
+                    }
+                });
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        searchInput.addEventListener('input', renderTools);
+        document.querySelectorAll('.tag-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                searchInput.value = btn.dataset.q;
+                renderTools();
+            });
+        });
+        renderTools();
+
+        /* --- 5. REMBO AI KNOWLEDGE ENGINE --- */
+        const aiOutput = document.getElementById('ai-output');
+        const aiForm = document.getElementById('ai-form');
+        const aiInput = document.getElementById('ai-input');
+
+        function getRemboAiReply(question) {
+            const q = question.toLowerCase();
+
+            if (q.includes('wifi') || q.includes('aircrack') || q.includes('airmon')) {
+                return "Wi-Fi Security Audit (Aircrack-ng) ke 4 main steps hain:\n1) 'iw dev' se wireless card check karein.\n2) 'sudo airmon-ng start wlan0' se monitor mode on karein.\n3) 'sudo airodump-ng wlan0mon' se channels/BSSID dekhein.\n4) 'sudo aircrack-ng -w rockyou.txt capture.cap' se apne authorized lab handshake ki strength test karein.";
+            }
+            if (q.includes('nmap') || q.includes('port') || q.includes('network')) {
+                return "Nmap network discovery aur port scanning ke liye use hota hai:\n- Live hosts ke liye: nmap -sn 192.168.1.0/24\n- Service versions ke liye: nmap -sV -T4 <target-ip>\n- Full scan ke liye: nmap -sC -sV -p- <target-ip>";
+            }
+            if (q.includes('sql') || q.includes('website') || q.includes('web')) {
+                return "Web & SQL Security Audit ke liye:\n1) 'gobuster dir' se hidden directories check karein.\n2) 'nikto -h <url>' se server headers aur misconfigurations dekhein.\n3) 'sqlmap -u <authorized-test-url> --dbs --batch' se SQL parameter safety verify karein.";
+            }
+            if (q.includes('phishing') || q.includes('spf') || q.includes('dmarc')) {
+                return "Phishing Defense ke liye kisi bhi domain ke DNS records check kiye jate hain:\n- 'whois <domain>' se domain age dekhein.\n- 'dig TXT <domain>' se SPF record aur 'dig TXT _dmarc.<domain>' se DMARC policy verify karein.";
+            }
+            if (q.includes('android') || q.includes('adb') || q.includes('apk')) {
+                return "Android Security Diagnostics ke liye ADB use hota hai:\n1) 'adb devices' se connected device verify karein.\n2) 'adb shell pm list packages -3' se third-party apps dekhein.\n3) 'adb logcat -d' se system logs inspect karein.";
+            }
+            if (q.includes('malware') || q.includes('forensic') || q.includes('hash')) {
+                return "Safe Malware Static Analysis ke liye sample ko kabhi execute na karein:\n1) 'file sample.bin' se file format dekhein.\n2) 'sha256sum sample.bin' se hash nikalein.\n3) 'strings -n 8 sample.bin' se embedded URLs ya paths inspect karein.";
+            }
+            if (q.includes('wireshark') || q.includes('tcpdump') || q.includes('packet')) {
+                return "Packet Capture ke liye 'sudo tcpdump -i eth0 -w capture.pcap' chalayein aur phir 'tshark -r capture.pcap' ya Wireshark mein packets filter karein.";
+            }
+            if (q.includes('hello') || q.includes('salam') || q.includes('hi')) {
+                return "Walaikum Salam! Main REMBO AI hoon. Aap mujh se Nmap, Aircrack-ng, Sqlmap, Wireshark, Android ADB, ya Malware Static Analysis ke steps pooch sakte hain.";
+            }
+
+            return "Aap ke sawal ke mutabiq: Upar Search bar mein tool ka naam (e.g. wifi, nmap, sql, wireshark, android, malware) likhein to complete step-by-step commands mil jayenge, ya neeche Practice Terminal mein 'help' chala kar commands test karein.";
+        }
+
+        aiForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = aiInput.value.trim();
+            if (!q) return;
+            aiInput.value = '';
+
+            const ans = getRemboAiReply(q);
+            aiOutput.textContent += `\nYou> ${q}\n[REMBO AI]: ${ans}\n`;
+            aiOutput.scrollTop = aiOutput.scrollHeight;
+        });
+
+        /* --- 6. INTERACTIVE KALI LINUX PRACTICE TERMINAL --- */
+        const termOutput = document.getElementById('term-output');
+        const termForm = document.getElementById('term-form');
+        const termInput = document.getElementById('term-input');
+
+        const kaliSandboxResponses = {
+            "help": "Supported Practice Commands:\n  help                          - Show this command list\n  whoami                        - Print current user\n  uname -a                      - Print Kali kernel info\n  ip a                          - Show network interfaces\n  iw dev                        - Show wireless interfaces\n  sudo airmon-ng start wlan0    - Simulate monitor mode\n  nmap -sn 192.168.1.0/24       - Simulate local host discovery\n  nmap -sV 192.168.1.10         - Simulate service version scan\n  whois example.com             - Simulate domain WHOIS lookup\n  dig TXT example.com           - Simulate DNS SPF check\n  adb devices                   - Simulate Android ADB check\n  clear                         - Clear terminal screen",
+            "whoami": "rembo",
+            "uname -a": "Linux kali 6.8.11-amd64 #1 SMP PREEMPT_DYNAMIC Kali 6.8.11-1kali2 x86_64 GNU/Linux",
+            "ip a": "1: lo: <LOOPBACK,UP,LOWER_UP> inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> inet 192.168.1.25/24 brd 192.168.1.255 scope global eth0",
+            "iw dev": "phy#0\n\tInterface wlan0\n\t\tifindex 3\n\t\twdev 0x1\n\t\ttype managed",
+            "sudo airmon-ng start wlan0": "PHY\tInterface\tDriver\t\tChipset\nphy0\twlan0\t\tath9k_htc\tAtheros AR9271\n\t\t(mac80211 monitor mode vif enabled for [phy0]wlan0 on [phy0]wlan0mon)",
+            "nmap -sn 192.168.1.0/24": "Starting Nmap 7.94SVN\nNmap scan report for gateway.local (192.168.1.1) - Host is up (0.0021s latency).\nNmap scan report for lab-server.local (192.168.1.10) - Host is up (0.0045s latency).\nNmap done: 256 IP addresses (2 hosts up) scanned in 2.14 seconds",
+            "nmap -sv 192.168.1.10": "Starting Nmap 7.94SVN\nPORT     STATE SERVICE VERSION\n22/tcp   open  ssh     OpenSSH 9.6p1 Debian\n80/tcp   open  http    nginx 1.24.0\n443/tcp  open  https   nginx 1.24.0\nService detection performed.",
+            "whois example.com": "Domain Name: EXAMPLE.COM\nRegistry Domain ID: 2336799_DOMAIN_COM-VRSN\nRegistrar: RESERVED-Internet Assigned Numbers Authority\nName Server: A.IANA-SERVERS.NET",
+            "dig txt example.com": ";; ANSWER SECTION:\nexample.com.\t\t86400\tIN\tTXT\t\"v=spf1 -all\"",
+            "adb devices": "List of devices attached\nemulator-5554\tdevice"
+        };
+
+        termForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const raw = termInput.value.trim();
+            if (!raw) return;
+            termInput.value = '';
+
+            if (raw.toLowerCase() === 'clear') {
+                termOutput.textContent = '';
+                return;
+            }
+
+            const key = raw.toLowerCase();
+            const output = kaliSandboxResponses[key] ||
+                `bash: ${raw.split(' ')[0]}: simulated sandbox mode — type "help" to view available practice commands.`;
+
+            termOutput.textContent += `rembo@kali:~$ ${raw}\n${output}\n\n`;
+            termOutput.scrollTop = termOutput.scrollHeight;
+        });
+    </script>
+</body>
+</html>
